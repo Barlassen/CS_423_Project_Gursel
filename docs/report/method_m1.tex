@@ -62,9 +62,9 @@ pair is printed in bold.}
 
 On the SmartDoc test split (5{,}055 frames) \Mone reaches a mean $\JIdoc$ of
 0.782, with 75.0\% of the frames at $\JIdoc\ge0.9$ and a mean corner error of
-0.250 of the page diagonal. It returns a quadrilateral for every frame. The
-median CPU time is 2.9\,ms per frame. Background~05 is by far the hardest:
-the mean $\JIdoc$ there is 0.198 and no frame reaches 0.9, while the other
+0.250 of the page diagonal. It returns a quadrilateral for every frame. Measured on its own with one
+CPU thread, it needs 4.3\,ms per frame (Table~\ref{tab:timing}). Background~05 is by far the hardest:
+the mean $\JIdoc$ there is 0.197 and no frame reaches 0.9, while the other
 four backgrounds range from 0.733 (background~02) to 0.921
 (background~03).
 
@@ -77,7 +77,7 @@ the card border with the textured background or the hand holding it; in the
 frames we inspected, the accepted outline is much larger than the card.
 The thresholds chosen on full A4 pages therefore do not carry over to small
 cards on busy backgrounds. The campus set has not been
-collected yet, so its result is \TBD{value}. \TBD{figure with failure
-examples}.
+collected yet, so its result is \TBD{value}. Examples of these failures
+are shown in Section~\ref{sec:errors}.
 
 The method has no learned parameters and therefore no model file.
