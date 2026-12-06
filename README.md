@@ -165,8 +165,10 @@ M1 thresholds, from `results/m1_tuning/best_params.json`: grid search on every
 
 M1 on the test sets, all frames, from `results/m1/summary.json` (per-frame
 table in `results/m1/per_frame.csv.gz`). JI is in the document frame on
-SmartDoc and in image coordinates on MIDV-500. Times are CPU, single-threaded
-OpenCV, Apple M2.
+SmartDoc and in image coordinates on MIDV-500. Times are the `time_ms` of this
+run (CPU, single-threaded OpenCV, Apple M2); the timing used in the report is a
+separate run over 500 SmartDoc test frames (`results/cpu_timing.md` in
+CS_423_Project_Barlas), where M1 takes 4.3 ms per frame on one thread.
 
 | Set | Frames | Mean JI | JI >= 0.9 | Corner error | No detection | Median time |
 |---|---|---|---|---|---|---|

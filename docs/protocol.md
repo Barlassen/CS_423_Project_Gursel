@@ -138,10 +138,12 @@ to it.
 ### Reported per set and per group
 
 - `n`, mean JI, share of frames with JI >= 0.9, mean corner error, median and
-  mean time per frame, number of failures.
+  mean time per frame, number of frames without a detection (`failures` in
+  `summary.json`).
 - Groups: SmartDoc background and document type, MIDV-500 condition, campus
   surface.
-- A frame is a failure if JI < 0.9 or there is no detection.
+- For the failure analysis, a frame counts as a failure if JI < 0.9 or there
+  is no detection.
 - Learned methods: mean ± std over the 3 seeds. Classical methods: sensitivity to
   their two thresholds on validation.
 
@@ -151,8 +153,11 @@ to it.
   which are trained on MPS). No other heavy job runs during a timing run.
 - The timer wraps `predict()` only. Image decoding and metric computation are
   excluded; resizing and post-processing inside the method are included.
-- The headline number is the median time per frame on the SmartDoc test split.
-  The median is used because the first calls are slower.
+- Timing is a separate run (`scripts/cpu_timing.py` in CS_423_Project_Barlas),
+  not the `time_ms` column of the accuracy runs: every method processes the same
+  500 evenly spaced SmartDoc test frames after 10 warm-up frames, once with one
+  thread for PyTorch and OpenCV and once with the library defaults.
+- The headline number is the median time per frame with one thread.
 - Model size: number of parameters and size of the weight file for M3 and M4.
 
 ## Outputs

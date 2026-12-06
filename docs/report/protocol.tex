@@ -72,9 +72,12 @@ Time is measured on the CPU of an Apple M2 laptop with 16\,GB of memory,
 including for the learned models, which are trained on the GPU. The timer
 wraps only the call that maps an image to corners. Image decoding and metric
 computation are excluded; resizing and any post-processing inside the method
-are included. We report the median and the mean time per frame over the
-SmartDoc test split. For the learned models we also report the number of
-parameters and the size of the stored weights.
+are included. Timing is a separate run with nothing else running: every
+method processes the same 500 evenly spaced SmartDoc test frames after 10
+warm-up frames, once with one thread for PyTorch and OpenCV and once with
+the library defaults. We report the median and the mean time per frame. For
+the learned models we also report the number of parameters and the size of
+the stored weights.
 
 \subsection{Learned models and seeds}
 
