@@ -28,8 +28,8 @@ class ContourM1:
 
     def __init__(
         self,
-        canny_high: float = 100.0,
-        close_size: int = 5,
+        canny_high: float = 30.0,
+        close_size: int = 19,
         working_size: int = 640,
         blur_size: int = 5,
         min_area_frac: float = 0.05,
