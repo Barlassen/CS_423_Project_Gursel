@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docloc-core"
+version = "0.1.0"
+description = "Data loaders, metrics, evaluation and the contour baseline for document localization"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "opencv-python-headless",
+    "shapely>=2.0",
+    "scipy",
+    "pandas",
+    "matplotlib",
+    "tqdm",
+    "tifffile",
+    "pillow",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["docloc_core*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

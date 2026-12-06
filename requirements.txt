@@ -1,0 +1,10 @@
+numpy
+opencv-python-headless
+shapely>=2.0
+scipy
+pandas
+matplotlib
+tqdm
+tifffile
+pillow
+pytest
