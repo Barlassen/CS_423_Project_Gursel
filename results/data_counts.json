@@ -1,0 +1,87 @@
+{
+  "smartdoc": {
+    "total": 24889,
+    "train": {
+      "frames": 14926,
+      "every_5th": 3018,
+      "background": {
+        "background01": 3698,
+        "background02": 3576,
+        "background03": 3592,
+        "background04": 2505,
+        "background05": 1555
+      },
+      "videos": 90,
+      "doc_ids": [
+        "001",
+        "002",
+        "003"
+      ]
+    },
+    "val": {
+      "frames": 4908,
+      "every_5th": 994,
+      "background": {
+        "background01": 1225,
+        "background02": 1216,
+        "background03": 1144,
+        "background04": 826,
+        "background05": 497
+      },
+      "videos": 30,
+      "doc_ids": [
+        "004"
+      ]
+    },
+    "test": {
+      "frames": 5055,
+      "every_5th": 1022,
+      "background": {
+        "background01": 1257,
+        "background02": 1219,
+        "background03": 1216,
+        "background04": 838,
+        "background05": 525
+      },
+      "videos": 30,
+      "doc_ids": [
+        "005"
+      ]
+    }
+  },
+  "midv500": {
+    "total": 3000,
+    "test": {
+      "frames": 3000,
+      "every_5th": 600,
+      "condition": {
+        "CA": 300,
+        "CS": 300,
+        "HA": 300,
+        "HS": 300,
+        "KA": 300,
+        "KS": 300,
+        "PA": 300,
+        "PS": 300,
+        "TA": 300,
+        "TS": 300
+      },
+      "doc_types": {
+        "01_alb_id": 300,
+        "06_bra_passport": 300,
+        "11_cze_passport": 300,
+        "16_deu_passport_new": 300,
+        "21_esp_id_old": 300,
+        "26_hrv_drvlic": 300,
+        "31_jpn_drvlic": 300,
+        "36_pol_drvlic": 300,
+        "41_srb_passport": 300,
+        "46_ury_passport": 300
+      },
+      "clips": 100
+    }
+  },
+  "campus": {
+    "total": 0
+  }
+}
