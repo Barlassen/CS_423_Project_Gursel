@@ -3,62 +3,52 @@
 
 \subsection{Benchmarks}
 
-The SmartDoc 2015 competition \cite{burie2015smartdoc} introduced the standard
-benchmark for document localization in smartphone video. Challenge~1 contains
-short clips of printed A4 pages recorded on five backgrounds that differ in lighting,
-background colour and occlusion, with the four page corners annotated in every frame. Results are
-reported as the Jaccard index computed in the coordinate frame of the
-reference document, averaged over frames. The winning entry, LRDE, and the
-third-ranked SmartEngines reached a Jaccard index of at least 0.97 on
+SmartDoc 2015 Challenge~1 \cite{burie2015smartdoc}, the standard benchmark
+for document localization in smartphone video, films A4 pages on five
+backgrounds and annotates the four page corners in every frame. The score is the Jaccard index in the
+reference document frame, averaged over frames. The winning
+entry, LRDE, and the third-ranked SmartEngines reached at least 0.97 on
 backgrounds 01 to 04, but only 0.86 and 0.69 on background 05, where the page
-is strongly occluded and lies on a stack of other papers
-\cite{burie2015smartdoc}. MIDV-500 \cite{arlazarov2019midv500} targets identity
-documents. It provides 50 document types, each filmed under five conditions
-(table, keyboard, hand, partially outside the frame, clutter) with two
-phones, and annotates the document quadrilateral in sampled frames. Because
-the documents are small, glossy and often only partly visible, it is a harder
-and more varied test of generalization than SmartDoc.
+is strongly occluded and lies on a stack of other papers. MIDV-500
+\cite{arlazarov2019midv500} films 50 identity document types under five
+capture conditions with two phones. Its small, glossy and often partly visible
+documents make it a harder test of generalization than SmartDoc.
 
 \subsection{Classical localization}
 
-Most classical methods start from an edge map, usually obtained with the
-Canny detector \cite{canny1986}. A simple approach closes small gaps in the
-edges and takes the largest contour that can be approximated by a convex
-quadrilateral. It is fast but sensitive to broken page borders and to
-background objects that touch the page. Line-based methods detect straight
-segments with the Hough transform \cite{duda1972hough} and build the
-quadrilateral from them. Tropin et~al.\ \cite{tropin2021hough} split the
-detected lines into roughly horizontal and roughly vertical groups, enumerate
-pairs from each group, and score each candidate quadrilateral by the edge
-support along its sides and by a colour contrast term, after filtering out
-geometrically implausible candidates. A second search over three lines
-handles a side that is occluded or outside the frame. Because the corners are
-line intersections, the method can return corners outside the image and still
-localize a page that is partly cut off. Our \Mtwo follows this design in a
+Most classical methods start from a Canny edge map \cite{canny1986}. The
+simplest close small gaps and take the largest contour that approximates a
+convex quadrilateral, which is fast but sensitive to broken page borders and
+to objects touching the page. Line-based methods build the quadrilateral from
+Hough lines \cite{duda1972hough}. Tropin et~al.\ \cite{tropin2021hough} split
+the lines into roughly horizontal and roughly vertical groups, enumerate pairs
+from each group, discard geometrically implausible candidates, and score the
+rest by edge support along their sides and a colour contrast term. A second
+search over three lines handles a side that is occluded or outside the frame.
+Corners are line intersections and may lie outside the image, so a partly
+cut-off page can still be localized. \Mtwo follows this design in
 simplified form.
 
 \subsection{Learned localization}
 
-Learned methods either regress the corners directly or predict a dense output
-from which the corners are derived. LDRNet \cite{wu2022ldrnet} regresses the
-four corners and additional points on the page border with a lightweight
-network built for mobile devices and reports a Jaccard index of 0.985 on
-SmartDoc and 0.986 on background 05. HU-PageScan
+Learned methods regress the corners directly or derive them from a dense
+output. LDRNet \cite{wu2022ldrnet} regresses the four corners and additional
+border points with a lightweight mobile network and reports a Jaccard index
+of 0.985 on SmartDoc and 0.986 on background 05. HU-PageScan
 \cite{dasneves2020hupagescan} segments the page with a fully convolutional
 network in the style of U-Net \cite{ronneberger2015unet} and reports 0.992
-overall on SmartDoc, without results per background. Corner heatmaps are the
+overall on SmartDoc, without results per background. Corner heatmaps, the
 standard output of keypoint detectors such as stacked hourglass networks
-\cite{newell2016hourglass}. They keep the spatial structure of the
-prediction, unlike direct regression, and a soft-argmax turns each heatmap
-into a sub-pixel corner position. MobileNetV3 \cite{howard2019mobilenetv3}
-is a common encoder when inference has to be cheap, and we use it for both
-learned methods so that they differ only in the output head.
+\cite{newell2016hourglass}, keep the spatial structure that direct regression
+discards, and a soft-argmax turns each heatmap into a sub-pixel corner.
+MobileNetV3 \cite{howard2019mobilenetv3} is a common encoder for cheap
+inference; we use it in both learned methods so that they differ only in the
+output head.
 
 \subsection{Gap}
 
-The reported learned results come close to saturating SmartDoc, but they are
-measured with different input sizes and hardware, and rarely on a second
-dataset. The classical methods are usually compared only by their overall
-score. In this work we evaluate both families under the same protocol, on
-SmartDoc and on two test sets that none of the methods was tuned on, and we
-break the errors down by capture condition.
+Learned results nearly saturate SmartDoc but are measured with different input
+sizes and hardware and rarely on a second dataset; classical methods are
+usually compared only by their overall score. We
+evaluate both families under one protocol, on SmartDoc and on two test sets
+that no method was tuned on, and break the errors down by capture condition.

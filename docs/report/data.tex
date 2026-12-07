@@ -1,19 +1,18 @@
 \section{Data}
 \label{sec:data}
 
-We use three datasets. SmartDoc is the only one used for training and
-tuning; MIDV-500 and the campus set are used only for testing.
-Table~\ref{tab:data} summarizes them.
+SmartDoc is the only dataset used for training and tuning; MIDV-500 and the
+campus set are used only for testing (Table~\ref{tab:data}).
 
 \begin{table}[t]
 \centering
 \caption{Datasets and splits. Frame counts are annotated frames.}
 \label{tab:data}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llrrr@{}}
 \toprule
-Set & Split & Pages / types & Clips & Frames \\
+Set & Split & Pages/types & Clips & Frames \\
 \midrule
 \multirow{3}{*}{SmartDoc Ch.~1}
   & train (001--003) & 18 & 90 & 14{,}926 \\
@@ -28,62 +27,47 @@ Campus          & test & \TBD{n} & -- & \TBD{n} \\
 \subsection{SmartDoc 2015 Challenge 1}
 
 SmartDoc Challenge~1 \cite{burie2015smartdoc} contains six document types
-(datasheet, letter, magazine, paper, patent, tax) with five pages each. Every
-page was printed on A4 paper and filmed for about ten seconds by hand with a
-Google Nexus 7 tablet at $1920\times1080$ on five backgrounds, which gives 150
-clips and 24{,}889 annotated frames. The clips show realistic motion and focus
-blur, perspective changes, illumination changes and partial occlusion.
-Background~05 is the hardest: the page is strongly occluded and lies on a
-stack of other pages. We use release v2.0.0 of the dataset,
-which provides the clips as individual frames and the ground truth as one CSV
-file. Each frame is annotated with the four page corners and the size of the
-reference page, $2100\times2970$, which defines the document frame used by
-the benchmark metric.
+(datasheet, letter, magazine, paper, patent, tax) with five pages each. Each
+page was printed on A4 and filmed by hand for about ten seconds with a Google
+Nexus 7 tablet at $1920\times1080$ on five backgrounds, giving 150 clips and
+24{,}889 annotated frames with motion and focus blur, perspective and
+illumination changes and partial occlusion. We use release v2.0.0, which
+annotates each frame with the four page corners and the reference page size,
+$2100\times2970$, which defines the document frame of the benchmark metric.
 
-We split by page, not by frame: pages numbered 001 to 003 of every type form
-the training set, page 004 the validation set and page 005 the test set,
-each on all five backgrounds. No page appears in more than one split, so a
-model cannot score well by memorizing a page. The backgrounds and document
-types are shared across splits, so SmartDoc measures generalization to new
-pages but not to new scenes; the other two test sets cover that. Consecutive
-frames are nearly identical, so we train on every fifth frame of each
-training clip (3{,}018 frames). The test set uses every frame.
+We split by page, not by frame: pages 001 to 003 of every type form the
+training set, page 004 the validation set and page 005 the test set, each on
+all five backgrounds. Backgrounds and document types are shared across
+splits, so SmartDoc measures generalization to new pages but not to new
+scenes; the other two test sets cover that. Consecutive frames are nearly
+identical, so we train on every fifth frame of each training clip
+(3{,}018 frames) and test on every frame.
 
 \subsection{MIDV-500}
 
-MIDV-500 \cite{arlazarov2019midv500} contains 50 types of identity documents
-(ID cards, passports, driving licences and others), each filmed in 10 clips:
-five conditions times two phones. The condition codes are TS/TA (table), KS/KA
-(keyboard), HS/HA (held in hand), PS/PA (partly outside the frame) and CS/CA
-(cluttered background), where the second letter identifies the phone. We
-use ten document types: identity cards of Albania and Spain (old model),
-passports of Brazil, the Czech Republic, Germany (new model), Serbia and
-Uruguay, and driving licences of Croatia, Japan and Poland. All ten clips of each type are used,
-so every condition is represented equally: each clip has 30 annotated
-frames, which gives 300 frames per type, 300 per clip code (for example TS),
-600 per condition and 3{,}000 in total. The frames are stored as TIFF in
-the original release; we convert them to JPEG with quality 95 to save disk
-space, and all methods see the same converted images. The dataset is used
-only for testing. In the PS/PA clips the document corners can lie outside the
-image, which is why we do not clip polygons to the image when computing the
-image-frame Jaccard index (Section~\ref{sec:protocol}).
+MIDV-500 \cite{arlazarov2019midv500} contains 50 identity document types,
+each filmed in 10 clips: five conditions times two phones. The condition codes
+are TS/TA (table), KS/KA (keyboard), HS/HA (in hand), PS/PA (partly outside
+the frame) and CS/CA (cluttered background); the second letter identifies the
+phone. We use all ten clips of ten types: identity cards of Albania and Spain
+(old model), passports of Brazil, the Czech Republic, Germany (new model),
+Serbia and Uruguay, and driving licences of Croatia, Japan and Poland. Each
+clip has 30 annotated frames, giving 300 frames per clip code, 600 per
+condition and 3{,}000 in total. The original TIFF frames are converted to JPEG
+with quality 95, and all methods see the converted images. In the PS/PA clips
+corners can lie outside the image (Section~\ref{sec:protocol}).
 
 \subsection{Campus set}
 
-To test on scenes that none of the methods was developed on, we take about
-150 phone photos of printed pages on different surfaces around our
-campus. The four corners of each page
-are labeled manually with a small tool that records the corners in document
-order, together with the surface type. \TBD{final number of photos, phones,
-surface types and labeling procedure}. The campus set is used only for
-testing.
+For scenes that no method was developed on, we take about
+150 phone photos of printed pages on different surfaces around our campus and
+label the four page corners and the surface type of each by hand.
+\TBD{final number of photos, phones, surface types and labeling procedure}.
 
 \subsection{Corner convention}
 
-All ground-truth corners are stored in document order: top-left, top-right,
-bottom-right and bottom-left of the page content. SmartDoc lists them in a
-different order, which we convert when loading. Methods return corners in
-geometric order (top-left being the corner closest to the image origin),
-which differs from document order when the page is rotated in the image. The
-metrics therefore do not depend on which corner is listed first
-(Section~\ref{sec:protocol}).
+Ground-truth corners are stored in document order: top-left, top-right,
+bottom-right and bottom-left of the page content (SmartDoc's order is
+converted on loading). Methods return corners in geometric order, with
+top-left closest to the image origin, which differs when the page is rotated. The metrics therefore do not depend on which
+corner is listed first (Section~\ref{sec:protocol}).

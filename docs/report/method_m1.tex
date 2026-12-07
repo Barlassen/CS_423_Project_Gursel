@@ -1,83 +1,63 @@
 \section{M1: Contour Baseline}
 \label{sec:m1}
 
-\Mone is the simplest pipeline we could build from standard OpenCV
-operations, and it serves as the reference point for the other methods. It
-assumes that the page border is the largest closed outline in the image and
-that this outline is close to a convex quadrilateral.
+\Mone, a reference pipeline of standard OpenCV operations, assumes that the
+page border is the largest closed outline in the image and nearly a convex
+quadrilateral.
 
 \subsection{Pipeline}
 
-The image is downscaled so that its longer side is at most 640 pixels, converted to grayscale and smoothed with a $5\times5$ Gaussian
-filter. Edges are detected with the Canny detector \cite{canny1986}, with the
-lower threshold fixed at half of the upper threshold $t_{\mathrm{c}}$. A
-morphological closing with a square kernel of side $k$ then bridges small
-gaps in the page border caused by glare, blur or fingers.
+The image is downscaled to a longer side of at most 640 pixels, converted to
+grayscale and smoothed with a $5\times5$ Gaussian filter. Canny edges
+\cite{canny1986} are detected with thresholds $t_{\mathrm{c}}/2$ and
+$t_{\mathrm{c}}$, and a morphological closing with a square kernel
+of side $k$ bridges border gaps from glare, blur or fingers.
 
-Contours are extracted from the closed edge map, including the inner
-contours of closed outlines. When background objects touch the page, the
-outer contour of the page border includes them, while the inner contour
-still follows the page. We discard contours whose convex hull covers less
-than 5\% or more than 98\% of the image, and visit the
-remaining ones in decreasing order of hull area. The hull of each contour is
-simplified with the Douglas-Peucker algorithm, increasing the tolerance from
-1\% to 10\% of the hull perimeter until it has four vertices. The first
-contour whose hull gives a convex quadrilateral and whose own area covers at
-least 97\% of that quadrilateral is accepted. If no contour passes
-this test, the border is probably broken into open edge chains, and we accept
-the first hull that simplifies to a convex quadrilateral. If no hull does, the
-method returns the minimum-area rotated rectangle around the largest hull.
-The four vertices are mapped back to the input resolution and put in
-geometric order.
+Contours of the closed edge map include inner contours, which still follow
+the page when touching objects merge into its outer contour. Contours whose
+convex hull covers under 5\% or over 98\% of the image are discarded; the
+rest are visited by decreasing hull area. Each hull is simplified by
+Douglas-Peucker, raising the tolerance from 1\% to 10\% of the hull perimeter
+until four vertices remain. The first contour whose hull gives a convex
+quadrilateral and whose own area covers at least 97\% of it is accepted.
+Failing that, we accept the first hull that simplifies to a convex
+quadrilateral, and otherwise the minimum-area rotated rectangle around the
+largest hull. The vertices are mapped back to the input resolution
+in geometric order.
 
 \subsection{Thresholds}
 
-Two parameters control most of the behaviour. The Canny threshold
-$t_{\mathrm{c}}$ decides which gradients can start an edge: a low value finds
-low-contrast page borders but also picks up background texture, and a high
-value does the opposite. The closing size $k$ decides how large a gap in the
-border can be bridged; a large kernel also merges the page with nearby
-objects. We select both on the SmartDoc validation split by grid search over
+A low $t_{\mathrm{c}}$ finds faint borders but also background texture; a
+large $k$ also merges the page with nearby objects. We select both on the
+SmartDoc validation split by grid search over
 $t_{\mathrm{c}}\in\{20,30,40,50,75,100,150,200,250\}$ and
 $k\in\{1,3,5,7,9,11,15,19,25\}$, maximizing the mean $\JIdoc$ on every tenth
-validation frame (505 frames). The selected values are $t_{\mathrm{c}}=30$
-and $k=19$, with a validation mean $\JIdoc$ of 0.804.
-Fig.~\ref{fig:m1grid} shows the validation score over the grid. The score
-drops sharply for $t_{\mathrm{c}}\ge150$, where the page border is often
-not detected at all, while $k$ matters much less. The best value of
-$t_{\mathrm{c}}$ is not at the edge of the grid; a first, coarser grid with
-$t_{\mathrm{c}}\ge50$ and $k\le11$ had its best value at its corner, so we
-extended it.
+validation frame (505 frames). The selected $t_{\mathrm{c}}=30$ and $k=19$
+give a validation mean $\JIdoc$ of 0.804. As Fig.~\ref{fig:m1grid} shows, the
+score drops sharply for $t_{\mathrm{c}}\ge150$, where the border is often
+missed, while $k$ matters much less; the optimum lies inside the grid.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/m1_grid.png}
-\caption{Mean $\JIdoc$ of \Mone on the SmartDoc validation frames for each
-pair of Canny threshold $t_{\mathrm{c}}$ and closing size $k$. The selected
-pair is printed in bold.}
+\caption{Validation mean $\JIdoc$ of \Mone over $t_{\mathrm{c}}$ and $k$;
+the selected pair is in bold.}
 \label{fig:m1grid}
 \end{figure}
 
 \subsection{Results}
 
-On the SmartDoc test split (5{,}055 frames) \Mone reaches a mean $\JIdoc$ of
-0.782, with 75.0\% of the frames at $\JIdoc\ge0.9$ and a mean corner error of
-0.250 of the page diagonal. It returns a quadrilateral for every frame. Measured on its own with one
-CPU thread, it needs 4.3\,ms per frame (Table~\ref{tab:timing}). Background~05 is by far the hardest:
-the mean $\JIdoc$ there is 0.197 and no frame reaches 0.9, while the other
-four backgrounds range from 0.733 (background~02) to 0.921
-(background~03).
+On the SmartDoc test split \Mone reaches a mean $\JIdoc$ of 0.782, with
+75.0\% of frames at $\JIdoc\ge0.9$ and a mean corner error of 0.250. It
+returns a quadrilateral for every frame and needs 4.3\,ms per frame on one
+CPU thread (Table~\ref{tab:timing}). Background~05 is the hardest, with
+a mean $\JIdoc$ of 0.197 and no frame at 0.9; the other backgrounds range from
+0.733 (02) to 0.921 (03).
 
-On MIDV-500 (3{,}000 frames) the mean $\JIimg$ is only 0.242, 2 frames
-reach 0.9, and no quadrilateral is found in 834 frames. The mean corner error
-of the frames with a detection is 0.453. The worst condition is CA
-(cluttered background), with a mean $\JIimg$ of 0.025 and 258 frames without detection. With the thresholds
-tuned on SmartDoc, the low edge threshold and the large closing kernel join
-the card border with the textured background or the hand holding it; in the
-frames we inspected, the accepted outline is much larger than the card.
-The thresholds chosen on full A4 pages therefore do not carry over to small
-cards on busy backgrounds. The campus set has not been
-collected yet, so its result is \TBD{value}. Examples of these failures
-are shown in Section~\ref{sec:errors}.
-
-The method has no learned parameters and therefore no model file.
+On MIDV-500 the mean $\JIimg$ is only 0.242, 2 frames reach 0.9, and 834
+frames have no detection; the mean corner error of the detected frames is
+0.453. The worst condition is CA (cluttered background), with a mean $\JIimg$
+of 0.025 and 258 frames without detection. Tuned on A4 pages, the low edge
+threshold and large kernel join the card border with the textured background
+or the holding hand; in inspected frames the accepted outline is much larger
+than the card (Section~\ref{sec:errors}). The campus result is \TBD{value}.

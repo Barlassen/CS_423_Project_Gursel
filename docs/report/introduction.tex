@@ -1,56 +1,47 @@
 \section{Introduction}
 \label{sec:intro}
 
-Scanning a page with a phone camera starts with one geometric step: find the
-four corners of the page in the frame. Once the corners are known, a
-homography maps the page to a fronto-parallel rectangle, and every later step
-(binarization, OCR, archiving) works on that rectified image. If the corners
-are wrong by a few percent of the page diagonal, text near the border is cut
-off or distorted, so localization errors propagate directly to the final scan.
+Scanning a page with a phone camera starts by finding the four corners of the
+page. A homography then maps the page to a
+fronto-parallel rectangle on which binarization and OCR operate, so a corner
+error of a few percent of the page diagonal cuts off or distorts text near
+the border.
 
 Two families of methods solve this problem. Classical pipelines detect edges
 \cite{canny1986}, group them into straight lines, for example with the Hough
-transform \cite{duda1972hough}, and select the quadrilateral that best explains
-the edge evidence \cite{tropin2021hough}. They need no training data and are
-cheap enough to run on the device, but they rely on the page border being visible and
-straight, and on the background being less structured than the page. Learned
-methods instead regress the corners or segment the page with a convolutional
-network \cite{wu2022ldrnet,dasneves2020hupagescan}. On the SmartDoc 2015
-benchmark \cite{burie2015smartdoc} they report Jaccard indices of 0.985 to 0.992,
-and LDRNet reports 0.986 on the occluded background 05, where the best 2015
+transform \cite{duda1972hough}, and select the quadrilateral that best
+explains the edge evidence \cite{tropin2021hough}. They need no training data
+and run cheaply on the device, but assume a visible, straight page border and
+a background less structured than the page. Learned methods regress the
+corners or segment the page with a convolutional network
+\cite{wu2022ldrnet,dasneves2020hupagescan}. On the SmartDoc 2015 benchmark
+\cite{burie2015smartdoc} they report Jaccard indices of 0.985 to 0.992, and
+LDRNet reports 0.986 on the occluded background 05, where the best 2015
 entries fell to 0.86 and below \cite{wu2022ldrnet,burie2015smartdoc}.
 
-These benchmark numbers leave two practical questions open. First, it is not
-clear where the classical assumptions actually break: which capture conditions
-(clutter, occlusion by a hand, a page that leaves the frame, low contrast
-against the table) cause a classical method to fail, and whether a learned
-model trained on one dataset fails in the same places. Second, published
-results are reported with different metrics, input sizes and hardware, which
-makes a fair comparison of accuracy and cost difficult.
+Two questions remain open: which capture conditions (clutter, a hand, a page
+that leaves the frame, low contrast) break the classical assumptions, and
+whether a learned model trained on one dataset fails in the same places; and
+how accuracy and cost compare under one set of metrics and hardware.
 
-We address both questions with a controlled comparison of four corner
-detectors under one protocol. Two are classical: a contour baseline (\Mone)
-and a simplified version of the Hough-based quadrilateral search of Tropin
-et~al.\ \cite{tropin2021hough} (\Mtwo). Two are learned and share an
-ImageNet-pretrained MobileNetV3 encoder \cite{howard2019mobilenetv3}: a
-U-Net \cite{ronneberger2015unet} that segments the page and fits a
-quadrilateral to the mask (\Mthree), and a network that predicts one heatmap
-per corner, in the spirit of keypoint detectors such as stacked hourglass
-networks \cite{newell2016hourglass} (\Mfour). All four methods return four
-corners, and a shared homography step rectifies the page,
-with the page aspect ratio estimated from the four corners
-\cite{zhang2007whiteboard}.
+We compare four corner detectors under one protocol. Two are classical: a contour baseline (\Mone) and a simplified
+version of the Hough-based quadrilateral search of Tropin et~al.\
+\cite{tropin2021hough} (\Mtwo). Two are learned and share an
+ImageNet-pretrained MobileNetV3 encoder \cite{howard2019mobilenetv3}: a U-Net
+\cite{ronneberger2015unet} that segments the page and fits a quadrilateral to
+the mask (\Mthree), and a network that predicts one heatmap per corner, in the
+spirit of stacked hourglass networks \cite{newell2016hourglass} (\Mfour). A
+shared homography step rectifies the page, with the aspect ratio estimated
+from the four corners \cite{zhang2007whiteboard}.
 
-We train the learned models only on SmartDoc documents that are not used for
-testing, tune the classical thresholds on a separate validation document, and
-evaluate every method on three test sets: the held-out SmartDoc documents,
-a subset of MIDV-500 identity documents \cite{arlazarov2019midv500} that covers
-all of its capture conditions, and a set of phone photos taken on our campus.
-We report the Jaccard index, the share of frames above a quality threshold,
-a rotation-invariant corner error, CPU time per frame and model size, and we
-group the failures by capture condition to show where each family breaks.
+The learned models are trained only on SmartDoc documents not used for
+testing, and the classical thresholds are tuned on a separate validation
+document. Every method is tested on held-out SmartDoc documents, on a subset
+of MIDV-500 identity documents \cite{arlazarov2019midv500} that covers all of
+its capture conditions, and on phone photos taken on our campus. We report overlap,
+corner error, CPU time and model size, and group the failures by capture
+condition.
 
 Section~\ref{sec:related} reviews related work, Section~\ref{sec:data}
-describes the datasets and splits, and Section~\ref{sec:protocol} defines the
-evaluation protocol. The methods are described in Section~\ref{sec:m1} and the
-following sections.
+describes the data and Section~\ref{sec:protocol} the evaluation protocol;
+the methods follow from Section~\ref{sec:m1} on.

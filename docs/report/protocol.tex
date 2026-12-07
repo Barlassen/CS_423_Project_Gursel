@@ -1,93 +1,71 @@
 \section{Evaluation Protocol}
 \label{sec:protocol}
 
-All four methods are wrapped behind the same interface: given a BGR image at
-its original resolution, a method returns four corners in input-image pixels,
-or no detection. Corners may lie outside the image. Any resizing a method
-needs happens inside the method. The same evaluation code computes every
-metric from these corners, so the methods differ only in how they find them.
+Every method takes a BGR image at full resolution and returns four
+corners in input-image pixels, or no detection. Corners may lie outside the
+image, and any resizing happens inside the method. One evaluation code
+computes every metric from these corners.
 
 \subsection{Tuning and training}
 
-The learned models are trained on the SmartDoc training split and their
-checkpoints are selected on the validation split. Both use an input size of
-384 pixels and are trained with three random seeds. The classical methods have no
-training, but each has two main thresholds. We choose them by a grid search
-on the validation split and also report how the validation score changes
-over the grid. The test splits are used once, for the final evaluation, with
-all settings fixed beforehand. MIDV-500 and the campus set are never used for
-training or tuning.
+The learned models are trained on the SmartDoc training split with an input
+size of 384 pixels, with checkpoints selected on the validation split. Each is trained with three random seeds, and we report the mean and
+standard deviation over seeds. Each classical method has two main thresholds,
+chosen by grid search on the validation split. The test splits are used once,
+with all settings fixed.
 
 \subsection{Jaccard index}
 
 Let $G$ be the ground-truth quadrilateral and $P$ the predicted one. On
-SmartDoc we follow the benchmark \cite{burie2015smartdoc} and measure the
-overlap in the frame of the reference document. Let $w\times h$ be the size
-of the reference page and $H$ the homography that maps the four ground-truth
-corners to the corners of the rectangle $R=[0,w]\times[0,h]$. Then
+SmartDoc we follow the benchmark \cite{burie2015smartdoc} and measure
+overlap in the reference document frame. With $w\times h$ the size of
+the reference page and $H$ the homography that maps the ground-truth corners
+to the corners of the rectangle $R=[0,w]\times[0,h]$,
 \begin{equation}
 \JIdoc(P,G) = \frac{|H(P)\cap R|}{|H(P)\cup R|},
 \end{equation}
-where $H(P)$ is the polygon formed by the transformed predicted corners and
-$|\cdot|$ is the polygon area. Measuring in the document frame gives every
-part of the page the same weight, regardless of how far it is from the
-camera. On MIDV-500 and on the campus set we use the plain polygon overlap in
-image coordinates,
+where $|\cdot|$ is the polygon area. This weights all parts of the page
+equally, regardless of their distance from the camera. On MIDV-500 and on
+the campus set we use the overlap in image coordinates,
 \begin{equation}
 \JIimg(P,G) = \frac{|P\cap G|}{|P\cup G|}.
 \end{equation}
-Neither polygon is clipped to the image. When part of the document is
-outside the frame, as in the MIDV-500 PS/PA clips, the ground truth still
-describes the whole document, and a method only gets full credit if it
-places the hidden corners correctly. Predicted polygons that are
-self-intersecting are repaired before the areas are computed, so a badly
-ordered prediction receives a low score instead of an error. A missing
-detection counts as $\JI=0$.
-
-For each test set we report the mean $\JI$ over frames and the share of
-frames with $\JI\ge0.9$. The second number shows how often the scan would be
-usable, which the mean can hide when a method is either very accurate or
-completely wrong.
+Neither polygon is clipped to the image: when part of the document is outside
+the frame, as in the MIDV-500 PS/PA clips, a method gets full credit only if
+it places the hidden corners correctly. Self-intersecting predictions are
+repaired, and a missing detection counts as
+$\JI=0$. For each test set we report the mean $\JI$ over frames and the share
+of frames with $\JI\ge0.9$, which shows how often the scan would be usable.
 
 \subsection{Corner error}
 
-The Jaccard index says little about which part of the page is wrong. We also
-report the mean corner distance normalized by the page size. Let $g_i$ be the
-ground-truth corners in document order and $p_i$ the predicted corners, and
-let $d$ be the mean length of the two diagonals of $G$. Then
+We also report the mean corner distance normalized by the page size. With $g_i$ the ground-truth corners in
+document order, $p_i$ the predicted corners and $d$ the mean diagonal length
+of $G$,
 \begin{equation}
 \CE(P,G) = \min_{k\in\{0,1,2,3\}} \frac{1}{4d}\sum_{i=0}^{3}
 \left\| p_{(i+k)\bmod 4} - g_i \right\|_2 .
 \end{equation}
-The minimum over the four cyclic shifts makes the error independent of which
-corner a method lists first, since methods report corners in geometric order
-while the ground truth follows the document. The corner error is computed in
-image coordinates on every test set and is undefined for missing detections;
-we report the mean over frames with a detection, together with the number of
-missing detections.
+The minimum over the four cyclic shifts makes the error independent of the
+starting corner. It is computed in image coordinates on every
+test set and averaged over detected frames, with missing detections counted
+separately.
 
 \subsection{Speed and size}
 
-Time is measured on the CPU of an Apple M2 laptop with 16\,GB of memory,
-including for the learned models, which are trained on the GPU. The timer
-wraps only the call that maps an image to corners. Image decoding and metric
-computation are excluded; resizing and any post-processing inside the method
-are included. Timing is a separate run with nothing else running: every
-method processes the same 500 evenly spaced SmartDoc test frames after 10
-warm-up frames, once with one thread for PyTorch and OpenCV and once with
-the library defaults. We report the median and the mean time per frame. For
-the learned models we also report the number of parameters and the size of
-the stored weights.
-
-\subsection{Learned models and seeds}
-
-Each learned model is trained three times with different seeds. We report the
-mean and standard deviation over the three runs for every metric.
+Time is measured on the CPU of an Apple M2 laptop with 16\,GB of memory, also
+for the learned models, which are trained on the GPU. The timer wraps only the
+call that maps an image to corners, so resizing and post-processing inside
+the method are included, but image decoding and metric computation are not.
+In a separate run with nothing else running, every method processes the same
+500 evenly spaced SmartDoc test frames after 10 warm-up frames, once with one
+thread for PyTorch and OpenCV and once with the library defaults. We report
+the median and mean time per frame and, for the learned models, the number of
+parameters and the size of the stored weights.
 
 \subsection{Failure analysis}
 
 Every metric is also broken down by SmartDoc background, document type,
-MIDV-500 capture condition and campus surface. A frame counts as a failure
-if $\JI<0.9$ or if no detection is returned. We inspect the failures of each
-method by hand, group them into recurring failure modes and show examples of
-each.
+MIDV-500 capture condition and campus surface. A frame counts as a failure if
+$\JI<0.9$ or no detection is returned. We group each method's failures into
+recurring modes by inspection and show examples.
