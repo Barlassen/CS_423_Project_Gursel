@@ -5,13 +5,14 @@
 
 The SmartDoc 2015 competition \cite{burie2015smartdoc} introduced the standard
 benchmark for document localization in smartphone video. Challenge~1 contains
-short clips of printed A4 pages recorded on five backgrounds of increasing
-difficulty, with the four page corners annotated in every frame. Results are
+short clips of printed A4 pages recorded on five backgrounds that differ in lighting,
+background colour and occlusion, with the four page corners annotated in every frame. Results are
 reported as the Jaccard index computed in the coordinate frame of the
-reference document, averaged over frames. The best competition entries, LRDE
-and SmartEngines, reached a Jaccard index of at least 0.97 on backgrounds 01
-to 04, but only 0.86 and 0.69 on background 05, which contains strong clutter
-\cite{wu2022ldrnet}. MIDV-500 \cite{arlazarov2019midv500} targets identity
+reference document, averaged over frames. The winning entry, LRDE, and the
+third-ranked SmartEngines reached a Jaccard index of at least 0.97 on
+backgrounds 01 to 04, but only 0.86 and 0.69 on background 05, where the page
+is strongly occluded and lies on a stack of other papers
+\cite{burie2015smartdoc}. MIDV-500 \cite{arlazarov2019midv500} targets identity
 documents. It provides 50 document types, each filmed under five conditions
 (table, keyboard, hand, partially outside the frame, clutter) with two
 phones, and annotates the document quadrilateral in sampled frames. Because
@@ -29,7 +30,9 @@ segments with the Hough transform \cite{duda1972hough} and build the
 quadrilateral from them. Tropin et~al.\ \cite{tropin2021hough} split the
 detected lines into roughly horizontal and roughly vertical groups, enumerate
 pairs from each group, and score each candidate quadrilateral by the edge
-support along its sides and by geometric constraints. Because the corners are
+support along its sides and by a colour contrast term, after filtering out
+geometrically implausible candidates. A second search over three lines
+handles a side that is occluded or outside the frame. Because the corners are
 line intersections, the method can return corners outside the image and still
 localize a page that is partly cut off. Our \Mtwo follows this design in a
 simplified form.
@@ -40,10 +43,10 @@ Learned methods either regress the corners directly or predict a dense output
 from which the corners are derived. LDRNet \cite{wu2022ldrnet} regresses the
 four corners and additional points on the page border with a lightweight
 network built for mobile devices and reports a Jaccard index of 0.985 on
-SmartDoc, and 0.986 on background 05. HU-PageScan
+SmartDoc and 0.986 on background 05. HU-PageScan
 \cite{dasneves2020hupagescan} segments the page with a fully convolutional
-network in the style of U-Net \cite{ronneberger2015unet} and fits a
-quadrilateral to the mask, reaching 0.992 on SmartDoc. Corner heatmaps are the
+network in the style of U-Net \cite{ronneberger2015unet} and reports 0.992
+overall on SmartDoc, without results per background. Corner heatmaps are the
 standard output of keypoint detectors such as stacked hourglass networks
 \cite{newell2016hourglass}. They keep the spatial structure of the
 prediction, unlike direct regression, and a soft-argmax turns each heatmap

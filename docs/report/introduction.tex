@@ -16,9 +16,9 @@ cheap enough to run on the device, but they rely on the page border being visibl
 straight, and on the background being less structured than the page. Learned
 methods instead regress the corners or segment the page with a convolutional
 network \cite{wu2022ldrnet,dasneves2020hupagescan}. On the SmartDoc 2015
-benchmark \cite{burie2015smartdoc} they report Jaccard indices close to 0.99,
-including on the cluttered background where the best competition entries
-dropped sharply \cite{wu2022ldrnet}.
+benchmark \cite{burie2015smartdoc} they report Jaccard indices of 0.985 to 0.992,
+and LDRNet reports 0.986 on the occluded background 05, where the best 2015
+entries fell to 0.86 and below \cite{wu2022ldrnet,burie2015smartdoc}.
 
 These benchmark numbers leave two practical questions open. First, it is not
 clear where the classical assumptions actually break: which capture conditions
@@ -37,7 +37,9 @@ U-Net \cite{ronneberger2015unet} that segments the page and fits a
 quadrilateral to the mask (\Mthree), and a network that predicts one heatmap
 per corner, in the spirit of keypoint detectors such as stacked hourglass
 networks \cite{newell2016hourglass} (\Mfour). All four methods return four
-corners, and a shared homography step rectifies the page.
+corners, and a shared homography step rectifies the page,
+with the page aspect ratio estimated from the four corners
+\cite{zhang2007whiteboard}.
 
 We train the learned models only on SmartDoc documents that are not used for
 testing, tune the classical thresholds on a separate validation document, and
